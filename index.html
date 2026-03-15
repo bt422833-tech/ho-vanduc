@@ -1,0 +1,767 @@
+<!DOCTYPE html>  <html lang="vi">    <head>    
+<meta name="viewport" content="width=device-width, initial-scale=1">  
+<meta charset="UTF-8">    
+<title>Trắc nghiệm Hoá học + Đúng Sai( vanduca9 )</title>    
+<style>  
+.flex-row{  
+display:flex;  
+gap:10px;  
+align-items:flex-start;  
+flex-wrap:wrap;  
+}  
+#scorePopup{  
+position:fixed;  
+top:0;  
+left:0;  
+width:100%;  
+height:100%;  
+background:rgba(0,0,0,0.6);  
+display:none;  
+align-items:center;  
+justify-content:center;  
+z-index:999;  
+}  .popupBox{
+background:white;
+padding:30px;
+border-radius:14px;
+text-align:center;
+width:80%;
+max-width:320px;
+animation:pop 0.4s ease;
+}
+
+.popupBox h1{
+font-size:36px;
+color:#2e7d32;
+margin-bottom:10px;
+}
+
+.popupBox p{
+font-size:22px;
+margin-bottom:15px;
+}
+
+.popupBox button{
+padding:12px 20px;
+font-size:18px;
+background:#1e88e5;
+color:white;
+border:none;
+border-radius:8px;
+}
+
+@keyframes pop{
+0%{transform:scale(0.5);opacity:0}
+100%{transform:scale(1);opacity:1}
+}
+#result{
+animation:pop 0.5s ease;
+}
+
+@keyframes pop{
+0%{transform:scale(0.6);opacity:0}
+100%{transform:scale(1);opacity:1}
+}
+#result{
+margin-top:20px;
+padding:18px;
+font-size:28px;
+font-weight:bold;
+text-align:center;
+background:linear-gradient(135deg,#4caf50,#2e7d32);
+color:white;
+border-radius:12px;
+box-shadow:0 4px 12px rgba(0,0,0,0.2);
+}
+table{
+margin:6px auto;
+font-size:12px;
+background:white;
+border-collapse:collapse;
+max-width:100%;
+}
+
+table th, table td{
+border:1px solid #666;
+padding:3px 5px;
+text-align:center;
+}
+
+table th{
+background:#a2f2f2;
+font-weight:bold;
+}
+white-space:nowrap;
+}
+
+/* toàn trang */
+body{
+font-family:Arial;
+padding:16px;
+line-height:1.6;
+background:#f3f3f3;
+}
+
+.group-grid{
+display:grid;
+grid-template-columns:1fr;
+gap:16px;
+margin-bottom:24px;
+}
+
+.passage{
+font-weight:bold;
+margin-bottom:10px;
+}
+
+.question-row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
+}
+
+.question{
+background:white;
+padding:8px 10px;
+border-radius:10px;
+box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+
+.question b{
+display:block;
+white-space:pre-line;
+margin-bottom:3px;
+}
+
+.question label{
+display:block;
+margin:4px 0;
+padding:3px 4px;
+border-radius:6px;
+}
+button{
+width:100%;
+padding:14px;
+font-size:18px;
+margin-top:14px;
+border:none;
+border-radius:10px;
+background:#1e88e5;
+color:white;
+font-weight:bold;
+}
+button:empty{
+display:none;
+}
+
+#redoBtn{
+background:#43a047;
+}
+.correct{
+background:#d4edda;
+color:#155724;
+font-weight:bold;
+}
+
+.wrong{
+background:#f8d7da;
+color:#721c24;
+font-weight:bold;
+}
+#topBtn{
+position:fixed;
+bottom:25px;
+right:20px;
+width:55px;
+height:55px;
+border-radius:50%;
+background:#ff9800;
+color:white;
+font-size:26px;
+border:none;
+display:none;
+cursor:pointer;
+box-shadow:0 4px 12px rgba(0,0,0,0.3);
+transition:0.3s;
+}
+
+#topBtn:hover{
+transform:scale(1.1);
+background:#fb8c00;
+}
+#popupDetail{
+font-size:18px;
+margin-bottom:10px;
+}
+
+#popupBar{
+width:100%;
+height:10px;
+background:#ddd;
+border-radius:6px;
+margin-top:8px;
+}
+
+#popupBarFill{
+height:10px;
+width:0%;
+background:#4caf50;
+border-radius:6px;
+transition:0.3s;
+}
+</style>
+
+</head>    
+<body>  <h2>TRẮC NGHIỆM HOÁ HỌC (30câu)</h2>    
+<form id="quiz"></form>  <h2>PHẦN ĐÚNG / SAI</h2>  
+<div id="dsquiz"></div>  <h3 id="result" style="display:none"></h3>  
+<button id="checkBtn" type="button" onclick="submitAll()">  
+CHECK ĐÁP ÁN THÔI!!!  
+</button>  <button id="redoBtn" type="button" onclick="redoQuiz()" style="display:none">  
+LÀM LẠI  
+</button>  <div id="scorePopup">  
+<div class="popupBox">  <h1>🏆 <span id="popupScore">0 / 62</span></h1>  <p id="popupPercent">0% chính xác</p>  <p id="popupDetail"></p>  <div id="popupBar">  
+<div id="popupBarFill"></div>  
+</div>  <button onclick="redoQuiz()">LÀM LẠI</button>
+<button onclick="closePopup()">ĐÓNG</button>
+
+</div>  
+</div>  
+<button id="topBtn" onclick="goTop()">↑</button>  <script>  
+function closePopup(){  
+document.getElementById("scorePopup").style.display="none";  
+}  
+function goTop(){  
+window.scrollTo({  
+top:0,  
+behavior:"smooth"  
+});  
+}  
+  
+// hiện nút khi cuộn xuống  
+window.onscroll=function(){  
+  
+let btn=document.getElementById("topBtn");  
+  
+if(document.documentElement.scrollTop>200){  
+btn.style.display="block";  
+}else{  
+btn.style.display="none";  
+}  
+  
+}  
+let submitted=false;  
+  
+function shuffle(arr){  
+for(let i=arr.length-1;i>0;i--){  
+let j=Math.floor(Math.random()*(i+1));  
+[arr[i],arr[j]]=[arr[j],arr[i]];  
+}  
+}  
+let bang = `
+<div style="overflow-x:auto">
+<table>
+<tr>
+<th>Cặp oxi hóa – khử</th>
+<th>Au³⁺/Au</th>
+<th>Zn²⁺/Zn</th>
+<th>Mg²⁺/Mg</th>
+<th>Li⁺/Li</th>
+</tr>
+
+<tr>
+<th>E° (V)</th>
+<td>+1.520</td>
+<td>-0.762</td>
+<td>-2.356</td>
+<td>-3.040</td>
+</tr>
+</table>
+</div>
+`;
+let bang2 = `
+<div style="overflow-x:auto">
+<table>
+<tr>
+<th>Cặp oxi hóa – khử</th>
+<th>Cu²⁺/Cu</th>
+<th>Ag⁺/Ag</th>
+<th>Fe²⁺/Fe</th>
+<th>Ni²⁺/Ni</th>
+</tr>
+
+<tr>
+<th>E° (V)</th>
+<td>+0.340</td>
+<td>+0.799</td>
+<td>-0.440</td>
+<td>-0.257</td>
+</tr>
+</table>
+</div>
+`;
+  
+    
+let mcq = [
+
+{
+q:`Câu 1. Trong các kim loại sau, kim loại nào có tính khử yếu nhất?
+
+${bang}
+`,
+a:["Mg","Zn","Au","Li"],
+c:2
+},
+
+{
+q:`Câu 2. Trong các ion sau, ion nào có tính oxi hóa yếu nhất?
+
+${bang}
+`,
+a:["li+","Zn2+","Mg2+","Au3+"],
+c:0
+},
+
+{q:"Câu 3. Trong pin điện hóa, điện cực âm là:",a:["anode","cathode","ion âm","ion dương"],c:0},
+
+{q:"Câu 4. Trong pin điện hóa, điện cực dương là:",a:["anode","cathode","ion âm","ion dương"],c:1},
+
+{q:"Câu 5. Phát biểu nào sau đây không đúng về pin mặt trời?",a:[
+"Pin mặt trời là nguồn năng lượng xanh",
+"Pin mặt trời gây mưa axit và làm Trái Đất nóng lên",
+"Pin mặt trời biến quang năng thành điện năng",
+"Pin mặt trời sử dụng năng lượng từ Mặt Trời"
+],c:1},
+
+{q:"Câu 6. Nhược điểm của pin nhiên liệu là:",a:[
+"Nhiên liệu bổ sung gián đoạn",
+"Thời gian hoạt động bị hạn chế",
+"Giá thành cao",
+"Gây ô nhiễm môi trường"
+],c:2},
+
+{q:"Câu 7. Nhược điểm của ắc quy chì là:",a:[
+"Khó sản xuất",
+"nặng, tuổi thọ thấp, gây ô nhiễm môi trường và ngộ độc chì ở các làng tái chế acquy cũ.",
+"Khó tái chế",
+"Hoạt động không ổn định"
+],c:1},
+
+{
+q:`Câu 8: Dãy sắp xếp các ion kim loại theo chiều tăng dần tính oxi hoá là:
+
+${bang2}
+`,
+a:[
+"Fe2+, Ni2+, Cu2+, Ag+",
+"Cu2+, Ag+, Ni2+, Fe2+",
+"Ag+, Fe2+, Cu2+, Ni2+",
+"Ag+, Cu2+, Ni2+, Fe2+"
+],
+c:0},
+
+{q:"Câu 9. Cho biết phản ứng nào sau đây không xảy ra ở điều kiện chuẩn?",a:[
+"Fe(s) + 2Fe3+(aq) -> 3Fe2+(aq)",
+"Cu(s) + 2Fe3+(aq) -> Cu2+(aq) + 2Fe2+(aq)",
+"Fe(s) + Cu2+(aq) -> Fe2+(aq) + Cu(s)",
+"2Fe2+(aq) + Cu2+(aq) -> Cu(s) + 2Fe3+(aq)"
+],c:3},
+{q:"Câu 10. Pin điện hóa Zn–C đã được sử dụng từ lâu. Pin Zn–C có giá rẻ phù hợp cho các thiết bị tiêu thụ ít điện năng như điều khiển tivi, đồng hồ treo tường, đèn pin, đồ chơi, … Tuy nhiên, điện trở trong của loại pin này lớn, không phù hợp cho các thiết bị như máy ảnh. Phát biểu nào sau đây là sai?",a:[
+"Electron chuyển từ cực âm sang cực dương",
+"Electron chuyển từ cực dương sang cực âm",
+"Electron không chuyển động",
+"Electron chuyển ngẫu nhiên"
+],c:1},
+
+{q:"Câu 11. Ở điện cực dương xảy ra:",a:[
+"Quá trình oxi hóa",
+"Ở điện cực dương xảy ra quá trình khử ion Cu2+: Cu2+ + 2e → Cu.",
+"Không phản ứng",
+"Phản ứng trung hòa"
+],c:1},
+
+{q:"Câu 12 Khi điện phân dung dịch gồm Cu(NO3)2 0,1 M và AgNO3 0,1 M, quá trình khử đầu tiên xảy ra ở cathode là",a:[
+"Ag+ + 1e → Ag.",
+"Cu2+ + 2e → Cu.",
+"2H2O + 2e → H2 + 2OH–",
+"2H+ + 2e → H2."
+],c:0},
+
+{q:"Câu 13. Khi điện phân dung dịch gồm Cu(NO3)2 1 M và AgNO3 1 M, thứ tự điện phân ở cathode là",a:[
+"Cu2+, Ag+, H2O",
+"Ag+, Cu2+, H2O",
+"H2O, Cu2+, Ag+",
+"Cu2+, H2O, Ag+"
+],c:1},
+
+{q:"Câu 14. Để tinh chế đồng (Cu), người ta gắn khối đồng cần tinh chế với cực dương của dòng điện một chiều và thanh đồng nguyên chất với cực âm của dòng điện một chiều; dung dịch điện phân là dung dịch CuSO4. Trong quá trình điện phân, lượng Cu tại cực dương giảm dần và lượng Cu ở cực âm tăng dần. Quá trình chủ yếu xảy ra tại anode là ",a:[
+"Cu → Cu2+ + 2e",
+"Cu2+ + 2e → Cu",
+"2H2O → O2 + 4H+ + 4e",
+"2H+ + 2e → H2"
+],c:0},
+
+{q:"Câu 15.Phản ứng xảy ở cathode khi điện phân Al2O3 nóng chảy trong Na3AlF6 là",a:[
+"Al3+ + 3e → Al",
+"2O2- → O2 + 4e",
+"Al → Al3+ + 3e",
+"O2 + 4e → 2O2-"
+],c:0},
+
+{q:"Câu 16. Trong tinh thể kim loại:",a:[
+" các ion dương kim loại nằm ở các nút mạng tinh thể và các electron hóa trị chuyển động tự do xung quanh.",
+"Electron cố định",
+"Ion âm chuyển động",
+"Liên kết cộng hóa trị"
+],c:0},
+
+{
+q:`Câu 17. Trong định nghĩa về liên kết kim loại:
+“Liên kết kim loại là liên kết hình thành do lực hút tĩnh điện giữa các electron...(1)...
+với các ion...(2)... kim loại ở các nút mạng.
+Các từ cần điền vào vị trí (1), (2)là`,a:[
+"ngoài cùng, dương",
+"tự do, dương",
+"hóa trị, lưỡng cực.",
+"hóa trị, âm"
+],c:1},
+
+{q:"Câu 18. Kim loại dẫn nhiệt tốt do:",a:[
+"Ion kim loại chuyển động",
+"Electron chuyển động từ vùng nóng sang lạnh",
+"trong tinh thể kim loại, các electron tự do chuyển động mang năng lượng từ vùng có nhiệt độ cao tới vùng có nhiệt độ thấp",
+"Cấu trúc tinh thể"
+],c:2},
+
+{q:"Câu 19. Phản ứng đúng là:",a:[
+"2Fe + 3H2SO4 → Fe2(SO4)3 + 3H2",
+"Cu + H2SO4 → CuSO4 + H2",
+"2Al + 3H2SO4 → Al2(SO4)3 + 3H2",
+"Fe + H2SO4 → FeSO4 + H2"
+],c:2},
+
+{q:"Câu 20. Thành phần chính của quặng bauxite là:",a:[
+"Na3AlF6",
+"Al2O3·2H2O",
+"KAl(SO4)2·12H2O",
+"K2O·Al2O3·6SiO2"
+],c:1},
+
+{q:"Câu 21. Kim loại tồn tại chủ yếu dạng đơn chất trong tự nhiên:",a:[
+"Ag, Au",
+"Zn, Fe",
+"Mg, Al",
+"Na, Ba"
+],c:0},
+
+{q:"Câu 22. Phương pháp tách vàng từ quặng thường dùng:",a:[
+"Thủy luyện",
+"Nhiệt luyện",
+"Điện phân",
+"Chưng cất"
+],c:0},
+
+{q:"Câu 23. Trong sản xuất nhôm từ bauxite dùng phương pháp:",a:[
+"Thủy luyện",
+"Nhiệt luyện",
+"Điện phân nóng chảy",
+"Điện phân dung dịch"
+],c:2},
+
+{q:"Câu 24.  Để tái chế nhôm, người ta sử dụng phế liệu kim loại như các lon, hộp đựng nước giải khát hay thực phẩm. Phế liệu còn lẫn các tạp chất là các chất vô cơ và hữu cơ (có trong nhãn, mác in hoặc sơn trên vỏ lon, hộp). Phế liệu được cắt, băm nhỏ rồi cho vào lò nung đến khi chảy lỏng. Phần xỉ lỏng, nổi lên trên được vớt ra khỏi lò. Phần còn lại trong lò là nhôm tái chế ở trạng thái nóng chảy. Cho các phát biểu sau:(1) Việc tái chế nhôm giúp giảm tác động tiêu cực của việc khai thác mỏ quặng, do tiết kiệm tài nguyên thiên nhiên.(2) Việc cắt, băm nhỏ phế liệu giúp giảm thể tích, tránh hao phí năng lượng khi nung.(3) Các loại thau, chậu, xô... làm bằng nhôm là vật đựng tốt nhất dùng để bảo quản vôi.(4) Quá trình tái chế nhôm thủ công cho lợi nhuận cao nhưng gây ô nhiễm môi trường trầm trọng nếu không có biện pháp xử lý các chất. CÓ BAO NHIÊU PHÁT BIỂU ĐÚNG?",a:[
+"3",
+"1",
+"4",
+"2"
+],c:0},
+
+{q:"Câu 25.  Phát biểu nào sau đây đúng?",a:[
+"Hỗn hợp các kim loại",
+"Hỗn hợp kim loại và phi kim",
+"Hợp kim là hỗn hợp của một kim loại cơ bản và phi kim hoặc kim loại khác.",
+"Hợp chất kim loại"
+],c:2},
+
+{q:"Câu 26. Duralumin là vật liệu kim loại chứa nguyên tố kim loại cơ bản nào sau đây?:",a:[
+"Nhôm",
+"Kẽm",
+"Sắt",
+"Niken"
+],c:0},
+
+{q:"Câu 27. Một loại hợp kim của sắt trong đó có nguyên tố C (2% - 5%) và một số nguyên tố khác: 1-4% Si; 0,3 -5% Mn; 0,1 - 2% P; 0,01-1% S. Hợp kim đó là",a:[
+"Thép",
+"Gang",
+"Amalgame",
+"Duralumin"
+],c:1},
+
+{q:"Câu 28. Phát biểu sai là:",a:[
+"Gang và thép là hợp kim của sắt",
+"Inox là thép không gỉ",
+"Hợp kim dẫn điện tốt hơn kim loại thành phần",
+"Gang chứa nhiều C hơn thép"
+],c:2},
+
+{q:"Câu 29. Trường hợp nào sau đây kim loại bị phá huỷ chủ yếu do ăn mòn hoá học?",a:[
+"Thiết bị làm bằng thép trong lò đốt lâu ngày bị phá huỷ.",
+" Thép xây dựng bị gỉ khi để lâu ngày trong không khí ẩm.",
+" Ống nước làm bằng gang bị gì khi chôn dưới đất lâu ngày.",
+" Vỏ tàu biển làm bằng thép bị gỉ sau một thời gian sử dụng."
+],c:0},
+
+{q:"Câu 30. Để lợp nhà, các tấm tôn (thép mỏng mạ kẽm) được gắn với nhau bởi các đinh thép. Theo thời gian các tấm tôn bị ăn mòn. (1) Vị trí đóng đinh thép dễ xảy ra ăn mòn hơn các vị trí khác. (2) Tấm tôn bị ăn mòn từ trong ra ngoài do thép bị ăn mòn trước kẽm. (3) Sắt trong tấm tôn không bị ăn mòn theo thời gian. (4) Lớp tráng kẽm bị ăn mòn trước. Những nhận định nào sau đây đúng?",a:[
+"(1) (2)",
+"(1) (3)",
+"(1) (4)",
+"(2) (3"
+],c:2}
+
+];  
+  
+let quiz = document.getElementById("quiz");  
+let qIndex = mcq.length;  
+shuffle ( mcq);  
+mcq.forEach((x,i)=>{  
+  
+let answers = x.a.map((text,index)=>({text,index}));  
+  
+shuffle(answers);  
+  
+x.shuffledAnswers = answers;  
+  
+quiz.innerHTML += `  
+<div class="question" id="q${i}" data-correct="${answers.findIndex(a=>a.index===x.c)}">  
+<div class="flex-row">  
+  
+<div>  
+<b>${x.q}</b>  
+  
+<div class="result"></div>  
+  
+${answers.map((o,idx)=>`  
+<label>  
+<input type="radio" name="q${i}" value="${idx}">  
+${o.text}  
+</label>  
+`).join("")}  
+  
+</div>  
+  
+${x.image ? `<img src="${x.image}" style="max-width:260px">` : ""}  
+  
+</div>  
+  
+</div>  
+`;  
+});  
+    
+// ---------------- 6 câu đúng sai ----------------    
+let dsq=[  
+  
+{  
+q:"Câu 1.Các nhà khoa học vật liệu thường tạo ra hợp kim bằng cách trộn kim loại với kim loại hoặc phi kim nhằm cải thiện độ cứng, độ bền và khả năng chống ăn mòn",  
+a:[  
+"Hợp kim có nhiều tính chất cơ học và vật lí vượt trội so với kim loại nguyên chất.",  
+"Hợp kim có tính chất hóa học khác hoàn toàn so với các kim loại thành phần.",  
+"Hợp kim được sử dụng phổ biến nhất là gang và thép.",  
+"Vàng là kim loại mềm nên thường được bổ sung kim loại khác để tăng độ cứng."  
+],  
+c:[1,0,1,1]  
+},  
+  
+{  
+q:"Câu 2. Gang và thép là hai hợp kim quan trọng của sắt. Chúng được sử dụng trong nhiều lĩnh vực",  
+a:[  
+"Thép và gang đều là hợp kim chứa kim loại cơ bản là sắt.",  
+"Hàm lượng carbon trong gang cao hơn trong thép.",  
+"Trong thép và gang chỉ có hai nguyên tố là sắt và carbon.",  
+"Tính chất cơ học của thép có thể thay đổi khi điều chỉnh thành phần."  
+],  
+c:[1,1,0,1]  
+},  
+  
+{  
+q:"Câu 3. Xét quá trình hoạt động của một pin điện hoá Cu – Ag được thiết lập ở các điều kiện như hình vẽ dưới đây: Cho thế điện cực chuẩn của các cặp Cu2+/Cu và Ag+/Ag lần lượt là +0,340 V vả +0,799 V:",  
+a:[  
+"Phản ứng trong pin: Cu + 2Ag+ → Cu2+ + 2Ag.",  
+"Thanh Cu là cực âm (anode) và thanh Ag là cực dương (cathode).",  
+"Electron chuyển từ Ag sang Cu qua dây dẫn.",  
+"Suất điện động chuẩn của pin khoảng 0,459V."  
+],  
+c:[1,1,0,0]  
+},  
+  
+{  
+q:"Câu 4. Cho cấu tạo của pin Galvani Zn-Cu như hình dưới: Biết thế điện cực chuẩn của các cặp Zn2+/Zn và Cu2+/Cu lần lượt là -0,762V và +0,340 V. :",  
+a:[  
+"Thanh Zn là cực âm (anode), thanh Cu là cực dương (cathode).",  
+"Phản ứng trong pin: Zn + Cu2+ → Zn2+ + Cu.",  
+"Khi Zn hoặc Cu2+ hết thì pin ngừng hoạt động.",  
+"Suất điện động chuẩn của pin là 1,102V."  
+],  
+c:[0,1,1,0]  
+},
+{
+q:"Câu 5. Kim loại được sử dụng rộng rãi trong đời sống và công nghiệp nhờ các tính chất như dẫn điện, dẫn nhiệt, độ cứng, nhiệt độ nóng chảy và khả năng dát mỏng.",
+a:[
+"Kim loại có tính dẫn điện tốt nhất là bạc (Ag).",
+"Kim loại có nhiệt độ nóng chảy thấp nhất là lithium (Li).",
+"Kim loại có độ cứng lớn nhất là tungsten (W).",
+"Kim loại nhôm (Al) có thể kéo dài dát mỏng tốt."
+],
+c:[1,0,0,1]
+},
+
+{
+q:"Câu 6. Các kim loại ở trạng thái rắn đều có tính dẻo, dẫn điện, dẫn nhiệt và có ánh kim.",
+a:[
+"Các tính chất vật lý trên chủ yếu do các electron hóa trị tự do trong tinh thể kim loại.",
+"Kim loại dẻo nhất là Ag.",
+"Các kim loại dẫn điện tốt thì thường dẫn nhiệt tốt.",
+"Kim loại có tính ánh kim là do các electron tự do trong tinh thể kim loại phản xạ tia sáng mà mắt người nhìn thấy được."
+],
+c:[1,0,1,1]
+}
+  
+];  
+  
+let dsquiz = document.getElementById("dsquiz");  
+  
+dsq.forEach((block,gi)=>{  
+  
+dsquiz.innerHTML += `<div class="question"><b>${block.q}</b>`;  
+  
+block.a.forEach((text,i)=>{  
+  
+let id = qIndex;  
+let name = "q"+id;  
+let correct = block.c[i];  
+  
+dsquiz.innerHTML += `  
+<div id="q${id}" data-correct="${correct}"   
+style="margin:10px 0;padding:8px;background:#f7f7f7;border-radius:6px">  
+  
+<label style="margin-right:10px">  
+<input type="radio" name="${name}" value="1"> Đúng  
+</label>  
+  
+<label style="margin-right:10px">  
+<input type="radio" name="${name}" value="0"> Sai  
+</label>  
+  
+<span>${text}</span>  
+<div class="result"></div>  
+</div>  
+`;  
+  
+qIndex++;  
+  
+});  
+  
+dsquiz.innerHTML += `</div>`;  
+  
+});  
+  
+function submitAll(){  
+  
+let correct=0;  
+let wrong=0;  
+let blank=0;  
+let total=qIndex;  
+  
+let resultBoxes=document.querySelectorAll(".result");  
+  
+for(let i=0;i<qIndex;i++){
+
+let radios=document.getElementsByName("q"+i);
+let chosen=null;
+
+let box=document.getElementById("q"+i);
+let correctValue=box.dataset.correct;
+
+let correctText="";
+let chosenText="";
+
+for(let j=0;j<radios.length;j++){
+
+let r=radios[j];
+let label=r.parentElement;
+
+if(r.value==correctValue){
+correctText=label.innerText;
+label.classList.add("correct");
+}
+
+if(r.checked){
+chosen=r;
+chosenText=label.innerText;
+}
+
+}
+
+if(!chosen){
+
+blank++;
+
+resultBoxes[i].innerHTML=
+"Bạn chọn: <span style='color:red;font-weight:bold'>Chưa chọn ❌</span> - Đáp án: <span style='color:green;font-weight:bold'>"+correctText+"</span>";
+
+}
+
+else if(chosen.value==correctValue){
+
+correct++;
+
+resultBoxes[i].innerHTML=
+"Bạn chọn: <span style='color:green;font-weight:bold'>"+chosenText+" ✔</span>";
+
+}
+
+else{
+
+wrong++;
+
+chosen.parentElement.classList.add("wrong");
+
+resultBoxes[i].innerHTML=
+"Bạn chọn: <span style='color:red;font-weight:bold'>"+chosenText+" ❌</span> - Đáp án: <span style='color:green;font-weight:bold'>"+correctText+"</span>";
+
+}
+
+}
+  
+let percent=Math.round((correct/total)*100);  
+  
+document.getElementById("popupScore").innerHTML =  
+correct+" / "+total;  
+  
+document.getElementById("popupDetail").innerHTML =  
+"✅ Đúng: "+correct+  
+" | ❌ Sai: "+wrong+  
+" | ⚪ Chưa làm: "+blank;  
+  
+document.getElementById("popupPercent").innerHTML =  
+percent+"% chính xác";  
+  
+document.getElementById("scorePopup").style.display="flex";  
+  
+document.getElementById("result").innerHTML =  
+"🏆 Điểm: "+correct+" / "+total;  
+  
+document.getElementById("result").style.display="block";  
+  
+document.getElementById("redoBtn").style.display="block";  
+document.getElementById("checkBtn").style.display="none";  
+  
+document.getElementById("popupBarFill").style.width =  
+percent+"%";  
+  
+}  
+  
+  
+function redoQuiz(){  
+location.reload();  
+}  
+</script>    </body>    
+</html>   
